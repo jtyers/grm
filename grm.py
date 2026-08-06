@@ -315,7 +315,7 @@ def load_config(config_file: str) -> Config:
 
     # Create Config object
     return Config(
-        repo_root=config_dict["repo_root"],
+        repo_root=os.path.expanduser(os.path.expandvars(config_dict["repo_root"])),
         clone=CloneConfig(default_depth=config_dict["clone"]["default_depth"]),
         path_rules=path_rules,
         path_join_rules=path_join_rules,

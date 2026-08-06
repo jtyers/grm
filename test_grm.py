@@ -7,9 +7,10 @@
 Test suite for grm path join rules
 """
 
+import os
 import re
 from dataclasses import dataclass
-from grm import ReplacePathJoinRule, DeletePathJoinRule
+from grm import ReplacePathJoinRule, DeletePathJoinRule, load_config
 
 
 def test_replace_path_join_rule_basic():
@@ -114,6 +115,26 @@ def test_combined_rules():
 
     # After delete: 'internal/repo', after replace: 'internal/repo' (no match for '/internal/')
     assert path == ['internal/repo']
+
+
+def test_load_config_repo_root_expands_user(tmp_path, monkeypatch):
+    """Test that a '~' in repo_root is expanded to the home directory."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    config_file = tmp_path / "grm.yaml"
+    config_file.write_text("repo_root: ~/git\n")
+
+    config = load_config(str(config_file))
+    assert config.repo_root == str(tmp_path / "git")
+
+
+def test_load_config_repo_root_expands_vars(tmp_path, monkeypatch):
+    """Test that environment variables in repo_root are expanded."""
+    monkeypatch.setenv("GRM_TEST_ROOT", str(tmp_path))
+    config_file = tmp_path / "grm.yaml"
+    config_file.write_text("repo_root: $GRM_TEST_ROOT/git\n")
+
+    config = load_config(str(config_file))
+    assert config.repo_root == str(tmp_path / "git")
 
 
 if __name__ == '__main__':
