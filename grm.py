@@ -423,6 +423,11 @@ def create(
         "--dry-run",
         help="Show the git commands that would be run without executing them",
     ),
+    hub_cmd_override: Optional[str] = typer.Option(
+        None,
+        "--hub-cmd",
+        help="Hub command to use, overriding hub_cmd from the config file",
+    ),
     config_file: str = typer.Option(
         os.path.expanduser("~/.config/grm/grm.yaml"),
         "--config",
@@ -432,8 +437,9 @@ def create(
     """Create a new repository on GitHub."""
     config = load_config(config_file)
     repo_root = config.repo_root
+    # Reason: the command line takes precedence over the config file
     hub_cmd = os.path.expandvars(
-        os.path.expanduser(config.hub_cmd.strip())
+        os.path.expanduser((hub_cmd_override or config.hub_cmd).strip())
     )
 
     target_directory = process_path_join_rules(
